@@ -587,7 +587,11 @@ void CanvasContext::draw(bool solelyTextureViewUpdates) {
         // not visible to IRenderPipeline much less FrameInfoVisualizer. And since this is
         // the thread we're primarily concerned about being responsive, this being too broad
         // shouldn't pose a performance issue.
-        std::scoped_lock lock(mFrameMetricsReporterMutex);
+
+// Causes deadlock when the queue is empty. Regression is caused by b013c8dee3b3e897b3557206f2d6c75b8c9f2f84
+// For some unknown reason, it is reproduced only on GloDroid :) So probably some other part of GD is to blame. Or, it is just a coincidence.
+//        std::scoped_lock lock(mFrameMetricsReporterMutex);
+
         drawResult = mRenderPipeline->draw(frame, windowDirty, dirty, mLightGeometry,
                                            &mLayerUpdateQueue, mContentDrawBounds, mOpaque,
                                            mLightInfo, mRenderNodes, &(profiler()), mBufferParams);
