@@ -22,6 +22,7 @@ import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.content.res.Resources;
 import android.graphics.Rect;
+import android.os.SystemProperties;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Display;
@@ -82,13 +83,26 @@ public class PhoneStatusBarView extends FrameLayout {
 
     private boolean mBrightnessControlEnabled;
 
+    // New flag to track whether the status bar is enabled or disabled
+    private boolean isStatusBarEnabled = true;
+
+    // Check the system property to disable the status bar by default
+    boolean disableStatusBarByDefault = SystemProperties.getBoolean("persist.bliss.disable_statusbar", false);
+
     public PhoneStatusBarView(Context context, AttributeSet attrs) {
         super(context, attrs);
         mStatusBarWindowController = Dependency.get(StatusBarWindowController.class);
+        if (disableStatusBarByDefault) {
+            setStatusBarEnabled(false);
+        }
     }
 
     void setTouchEventHandler(Gefingerpoken handler) {
         mTouchEventHandler = handler;
+
+        if (disableStatusBarByDefault) {
+            setStatusBarEnabled(false);
+        }
     }
 
     void setHasCornerCutoutFetcher(@NonNull HasCornerCutoutFetcher cornerCutoutFetcher) {
@@ -229,7 +243,13 @@ public class PhoneStatusBarView extends FrameLayout {
             );
             return true;
         }
-        return mTouchEventHandler.onTouchEvent(event);
+        // Check if the status bar is enabled
+        if (isStatusBarEnabled) {
+            return mTouchEventHandler.onTouchEvent(event);
+        } else {
+            return true; // Consume the touch event when the status bar is disabled
+        }
+        
     }
 
     @Override
@@ -373,5 +393,13 @@ public class PhoneStatusBarView extends FrameLayout {
 
     interface InsetsFetcher {
         Insets fetchInsets();
+    }
+
+    // New method to enable or disable the status bar and touch events
+    public void setStatusBarEnabled(boolean enabled) {
+        isStatusBarEnabled = enabled;
+
+        // Disable and hide statusbar
+        setVisibility(enabled ? View.VISIBLE : View.GONE);
     }
 }
