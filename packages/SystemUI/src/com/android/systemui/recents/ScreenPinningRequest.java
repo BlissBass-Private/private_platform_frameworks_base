@@ -152,7 +152,7 @@ public class ScreenPinningRequest implements
 
         // show the confirmation
         WindowManager.LayoutParams lp = getWindowLayoutParams();
-        mViewCaptureAwareWindowManager.addView(mRequestWindow, lp);
+        // mViewCaptureAwareWindowManager.addView(mRequestWindow, lp);
     }
 
     @Override
