@@ -78,6 +78,12 @@ public:
 
     std::string dump() override;
 
+    void setDisplayId(int32_t id);
+    int32_t getDisplayId();
+
+    const DisplayViewport& getViewportLocked() {
+        return mCursorController.getViewportLocked();
+    }
 protected:
     using WindowListenerRegisterConsumer = std::function<std::vector<gui::DisplayInfo>(
             const sp<android::gui::WindowInfosListener>&)>;
@@ -92,6 +98,7 @@ protected:
 
     PointerController(const sp<PointerControllerPolicyInterface>& policy, const sp<Looper>& looper,
                       SpriteController& spriteController, bool enabled);
+
 
 private:
     friend PointerControllerContext::LooperCallback;
