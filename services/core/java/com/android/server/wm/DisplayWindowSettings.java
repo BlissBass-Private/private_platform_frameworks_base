@@ -144,9 +144,12 @@ class DisplayWindowSettings {
         }
         // No record is present so use default windowing mode policy.
         final boolean forceFreeForm = mService.mAtmService.mSupportsFreeformWindowManagement
-                && (mService.mIsPc || dc.getDisplayId() != Display.DEFAULT_DISPLAY);
+                && (mService.mIsPc || (dc.forceDesktopMode() || dc.getDisplayId() != Display.DEFAULT_DISPLAY));
         if (forceFreeForm) {
             return WindowConfiguration.WINDOWING_MODE_FREEFORM;
+        }
+        if (!forceFreeForm && dc.getDisplayId() != Display.DEFAULT_DISPLAY) {
+            return WindowConfiguration.WINDOWING_MODE_FULLSCREEN;
         }
         final int currentWindowingMode = dc.getDefaultTaskDisplayArea().getWindowingMode();
         if (currentWindowingMode == WindowConfiguration.WINDOWING_MODE_UNDEFINED) {
