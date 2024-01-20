@@ -755,6 +755,15 @@ public final class DisplayManagerService extends SystemService {
                 }
                 final DisplayPowerController dpc = mDisplayPowerControllers.get(
                         logicalDisplay.getDisplayIdLocked());
+                
+                // Check if the property ro.boot.android.force_rotation_on_external_displays is set and use that for external displays
+                String forceRotationOnExternalDisplays = SystemProperties.get("ro.boot.android.force_rotation_on_external_displays","0");
+                if (device.getDisplayDeviceInfoLocked().type==Display.TYPE_EXTERNAL) {
+                    if (forceRotationOnExternalDisplays != "0") {
+                        device.getDisplayDeviceInfoLocked().rotation=Integer.valueOf(forceRotationOnExternalDisplays);
+                    }
+                }
+                
                 if (dpc == null) {
                     return;
                 }
