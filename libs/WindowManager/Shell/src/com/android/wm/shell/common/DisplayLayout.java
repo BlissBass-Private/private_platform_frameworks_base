@@ -220,8 +220,14 @@ public class DisplayLayout {
         mStableInsets.set(mNonDecorInsets);
         if (mHasStatusBar) {
             convertNonDecorInsetsToStableInsets(res, mStableInsets, mCutout, mHasStatusBar);
+        }        
+        // Allow a system property to override anvbar height.
+        final String navbarHeightOverride = SystemProperties.get("ro.boot.force.navbar_height_override");
+        if (!navbarHeightOverride.isEmpty()) {
+            mNavBarFrameHeight = Integer.parseInt(navbarHeightOverride);
+        } else {
+            mNavBarFrameHeight = getNavigationBarFrameHeight(res, /* landscape */ mWidth > mHeight);
         }
-        mNavBarFrameHeight = getNavigationBarFrameHeight(res, /* landscape */ mWidth > mHeight);
         mTaskbarFrameHeight = SystemBarUtils.getTaskbarHeight(res);
     }
 
