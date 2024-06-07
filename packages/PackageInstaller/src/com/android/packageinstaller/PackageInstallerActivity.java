@@ -550,11 +550,7 @@ public class PackageInstallerActivity extends Activity {
      * Check if it is allowed to install the package and initiate install if allowed.
      */
     private void checkIfAllowedAndInitiateInstall() {
-        if (SystemProperties.get("ro.boot.bliss.bootmode").equals("lockdown")) {
-            showDialogInner(DLG_EXTERNAL_SOURCE_BLOCKEDs);
-            return;
-        }
-        if (mAllowUnknownSources || getIntent().getBooleanExtra(EXTRA_IS_TRUSTED_SOURCE, false)) {
+        if (mAllowUnknownSources || getIntent().getBooleanExtra(EXTRA_IS_TRUSTED_SOURCE, false) || !SystemProperties.get("ro.boot.bliss.bootmode").equals("lockdown")) {
             if (mLocalLOGV) Log.i(TAG, "install allowed");
             initiateInstall();
         } else {
