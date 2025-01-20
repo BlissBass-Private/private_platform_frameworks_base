@@ -454,7 +454,10 @@ public class DisplayLayout {
     }
 
     static boolean hasStatusBar(int displayId) {
-        if (displayId == Display.DEFAULT_DISPLAY) {
+        // Allow a system property to override this. Used for kiosk mode.
+        if (SystemProperties.getBoolean("persist.bliss.disable_statusbar", false)) {
+            return false;
+        } else if (displayId == Display.DEFAULT_DISPLAY) {
             return displayId == Display.DEFAULT_DISPLAY;
         } else {
             // Allow a system property to override this for desktop mode navigation to work on secondary displays.
