@@ -18,6 +18,7 @@ package com.android.systemui.usb;
 
 import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.SystemProperties;
 
 import javax.inject.Inject;
 
@@ -61,7 +62,13 @@ public class UsbPermissionActivity extends UsbDialogActivity {
         if (!useRecordWarning && mDialogHelper.canBeDefault()) {
             addAlwaysUseCheckbox();
         }
-        setupAlert();
+        // Check if the property ro.boot.bliss.dismiss_usb_access_dialog is true
+        boolean dismissUSBAccessDialog = SystemProperties.getBoolean("ro.boot.bliss.dismiss_usb_access_dialog", false);
+        if (dismissUSBAccessDialog) {
+            onConfirm();
+        } else {
+            setupAlert();
+        }
     }
 
     @Override
