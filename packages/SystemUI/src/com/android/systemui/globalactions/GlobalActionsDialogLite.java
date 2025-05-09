@@ -1029,7 +1029,6 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
             mPowerManager.goToSleep(SystemClock.uptimeMillis(),
                     PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON,
                     PowerManager.GO_TO_SLEEP_FLAG_SOFT_SLEEP);
-            return true; 
         } 
     } 
 
