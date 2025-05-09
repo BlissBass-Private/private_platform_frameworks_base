@@ -3793,6 +3793,11 @@ public class HdmiControlService extends SystemService {
         if (!canGoToStandby()) {
             return;
         }
+        boolean ignoreHDMIDisplaySleep =
+                SystemProperties.getBoolean("persist.ignore.hdmi_display_sleep", false);
+        if (ignoreHDMIDisplaySleep) {
+            return;
+        }
         mStandbyMessageReceived = true;
         mPowerManager.goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);
         // PowerManger will send the broadcast Intent.ACTION_SCREEN_OFF and after this gets
@@ -4133,6 +4138,11 @@ public class HdmiControlService extends SystemService {
 
     void setStandbyMode(boolean isStandbyModeOn) {
         assertRunOnServiceThread();
+        boolean ignoreHDMIDisplaySleep =
+                SystemProperties.getBoolean("persist.ignore.hdmi_display_sleep", false);
+        if (ignoreHDMIDisplaySleep) {
+            return;
+        }
         if (isPowerOnOrTransient() && isStandbyModeOn) {
             mPowerManager.goToSleep(SystemClock.uptimeMillis(),
                     PowerManager.GO_TO_SLEEP_REASON_HDMI, 0);
