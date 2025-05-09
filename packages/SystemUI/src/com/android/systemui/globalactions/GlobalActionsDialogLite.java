@@ -1006,8 +1006,9 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         public boolean onLongPress() { 
             PowerManager mPowerManager = (PowerManager) 
                    mContext.getSystemService(Context.POWER_SERVICE); 
-            mPowerManager.goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON,
-                                                                PowerManager.GO_TO_SLEEP_FLAG_NO_DOZE );
+            mPowerManager.goToSleep(SystemClock.uptimeMillis(),
+                    PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON,
+                    PowerManager.GO_TO_SLEEP_FLAG_SOFT_SLEEP);
             return true; 
         } 
  
@@ -1025,8 +1026,10 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         public void onPress() { 
             PowerManager mPowerManager = (PowerManager) 
                    mContext.getSystemService(Context.POWER_SERVICE); 
-            mPowerManager.goToSleep(SystemClock.uptimeMillis(), PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON,
-                                                                PowerManager.GO_TO_SLEEP_FLAG_NO_DOZE );
+            mPowerManager.goToSleep(SystemClock.uptimeMillis(),
+                    PowerManager.GO_TO_SLEEP_REASON_SLEEP_BUTTON,
+                    PowerManager.GO_TO_SLEEP_FLAG_SOFT_SLEEP);
+            return true; 
         } 
     } 
 
