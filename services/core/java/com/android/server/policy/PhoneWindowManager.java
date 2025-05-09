@@ -1532,6 +1532,11 @@ public class PhoneWindowManager implements WindowManagerPolicy {
     }
 
     private void sleepDefaultDisplay(long eventTime, int reason, int flags) {
+        boolean ignoreDefaultDisplaySleep =
+                SystemProperties.getBoolean("persist.ignore.default_display_sleep", false);
+        if (ignoreDefaultDisplaySleep) {
+            return;
+        }
         mRequestedOrSleepingDefaultDisplay = true;
         mPowerManager.goToSleep(eventTime, reason, flags);
     }
