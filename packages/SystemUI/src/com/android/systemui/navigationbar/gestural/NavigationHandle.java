@@ -26,6 +26,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.FloatProperty;
+import android.os.SystemProperties;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.animation.Interpolator;
@@ -49,6 +50,8 @@ public class NavigationHandle extends View implements ButtonInterface {
     private final float mShrinkWidthForAnimation;
     private boolean mRequiresInvalidate;
     private boolean mShrink;
+    // Check if the property persist.bliss.disable_navigation_handle is true
+    private boolean disableNavigationHandle = SystemProperties.getBoolean("persist.bliss.disable_navigation_handle", false);
 
     private ObjectAnimator mPulseAnimator = null;
     private float mPulseAnimationProgress;
@@ -72,7 +75,7 @@ public class NavigationHandle extends View implements ButtonInterface {
             new KeyguardStateController.Callback() {
                 @Override
                 public void onKeyguardShowingChanged() {
-                    if (mKeyguardStateController.isShowing()) {
+                    if (mKeyguardStateController.isShowing() || disableNavigationHandle) {
                         updateHandleVisibility(false);
                     }
                 }
