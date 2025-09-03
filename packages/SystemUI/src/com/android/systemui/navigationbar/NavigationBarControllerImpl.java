@@ -26,6 +26,7 @@ import android.content.res.Configuration;
 import android.hardware.display.DisplayManager;
 import android.os.Bundle;
 import android.os.RemoteException;
+import android.os.SystemProperties;
 import android.os.Trace;
 import android.os.UserHandle;
 import android.provider.Settings;
@@ -355,6 +356,12 @@ public class NavigationBarControllerImpl implements
     @VisibleForTesting
     void createNavigationBar(Display display, Bundle savedState,
             RegisterStatusBarResult result) {
+        // Check if the property persist.bliss.disable_navigation_bar is true
+        boolean disableNavigationBar = SystemProperties.getBoolean("persist.bliss.disable_navigation_bar", false);
+        if (disableNavigationBar) {
+            return;
+        }
+
         if (display == null) {
             return;
         }
@@ -495,7 +502,13 @@ public class NavigationBarControllerImpl implements
     }
 
     private boolean shouldShowTaskbar() {
-        return mTaskbarShowing;
+        // Check if the property persist.bliss.disable_taskbar is true
+        boolean disableNavigationTaskbar = SystemProperties.getBoolean("persist.bliss.disable_taskbar", false);
+        if (disableNavigationTaskbar) {
+            return false;
+        } else {
+            return mTaskbarShowing;
+        }
     }
 
     @Override
