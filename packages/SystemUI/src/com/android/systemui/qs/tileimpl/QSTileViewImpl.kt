@@ -377,7 +377,7 @@ constructor(
         if (key == QS_TILE_UI_STYLE) {
             isA11Style = TunerService.parseIntegerSwitch(newValue, false)
         } else if (key == QS_PANEL_STYLE) {
-            qsPanelStyle = TunerService.parseInteger(newValue, 1)
+            qsPanelStyle = TunerService.parseInteger(newValue, 0)
         } else if (key == QS_TILE_ANIMATION_STYLE) {
             animStyle = TunerService.parseInteger(newValue, 0)
         } else if (key == QS_TILE_ANIMATION_DURATION) {
