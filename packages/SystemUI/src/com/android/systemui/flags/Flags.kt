@@ -179,7 +179,7 @@ object Flags {
     /** Enables new QS Edit Mode visual refresh */
     // TODO(b/269787742): Tracking Bug
     @JvmField
-    val ENABLE_NEW_QS_EDIT_MODE = unreleasedFlag("enable_new_qs_edit_mode")
+    val ENABLE_NEW_QS_EDIT_MODE = releasedFlag("enable_new_qs_edit_mode")
 
     // 600- status bar
 
