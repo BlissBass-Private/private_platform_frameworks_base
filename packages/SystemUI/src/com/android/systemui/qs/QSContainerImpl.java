@@ -109,6 +109,11 @@ public class QSContainerImpl extends FrameLayout implements Dumpable {
         // QSPanel will show as many rows as it can (up to TileLayout.MAX_ROWS) such that the
         // bottom and footer are inside the screen.
         int availableHeight = View.MeasureSpec.getSize(heightMeasureSpec);
+        // Use fallback height of 480dp if available height is zero (can happen in some cases
+        // when measuring offscreen).
+        if (availableHeight <= 0) {
+            availableHeight = getResources().getDimensionPixelSize(R.dimen.quick_settings_panel_height);
+        }
 
         if (!mSceneContainerEnabled) {
             MarginLayoutParams layoutParams =
@@ -132,8 +137,9 @@ public class QSContainerImpl extends FrameLayout implements Dumpable {
         // other measuring to avoid changing the height of the QS.
         mQSCustomizer.measure(widthMeasureSpec,
                 MeasureSpec.makeMeasureSpec(availableHeight, MeasureSpec.EXACTLY));
-    }
 
+    }
+    
     @Override
     public void dispatchDraw(Canvas canvas) {
         if (!mFancyClippingPath.isEmpty()) {

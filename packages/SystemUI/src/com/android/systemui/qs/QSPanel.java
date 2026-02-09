@@ -331,7 +331,7 @@ public class QSPanel extends LinearLayout implements Tunable {
         // PagedTileLayout height is quantized (because it shows a certain number of rows).
         // Therefore, after everything is measured, we need to make sure that we add up the correct
         // total height
-        int height = getPaddingBottom() + getPaddingTop();
+        int height = getPaddingBottom() + getPaddingTop(); 
         int numChildren = getChildCount();
         for (int i = 0; i < numChildren; i++) {
             View child = getChildAt(i);
@@ -340,6 +340,10 @@ public class QSPanel extends LinearLayout implements Tunable {
                 MarginLayoutParams layoutParams = (MarginLayoutParams) child.getLayoutParams();
                 height += layoutParams.topMargin + layoutParams.bottomMargin;
             }
+        }
+        // Use fallback height of 480 if measured height is zero (can happen in some cases when measuring offscreen).
+        if (height <= 0) {
+            height = getResources().getDimensionPixelSize(R.dimen.quick_settings_panel_height);
         }
         setMeasuredDimension(getMeasuredWidth(), height);
     }

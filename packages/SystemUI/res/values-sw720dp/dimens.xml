@@ -29,5 +29,6 @@
 
     <!-- Biometric Auth pattern view size, better to align keyguard_security_width -->
     <dimen name="biometric_auth_pattern_view_size">348dp</dimen>
+    <dimen name="quick_settings_panel_height">480dp</dimen>
 </resources>
 

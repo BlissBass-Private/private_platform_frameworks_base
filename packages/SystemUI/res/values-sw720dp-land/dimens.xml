@@ -44,4 +44,5 @@
     <!-- Roughly the same distance as media on LS to media on QS. We will translate by this value
          when media is not showing. -->
     <dimen name="lockscreen_shade_keyguard_transition_vertical_offset">93dp</dimen>
+    <dimen name="quick_settings_panel_height">480dp</dimen>
 </resources>
