@@ -2488,6 +2488,12 @@ class PackageManagerShellCommand extends ShellCommand {
             pw.println("Error: package name not specified");
             return 1;
         }
+        
+        // Protect BlissView from being uninstalled by users
+        if ("com.bass.bassview".equals(packageName)) {
+            getErrPrintWriter().println("Failure [DELETE_FAILED_INTERNAL_ERROR]");
+            return -1;
+        }
 
         // if a split is specified, just remove it and not the whole package
         ArrayList<String> splitNames = getRemainingArgs();

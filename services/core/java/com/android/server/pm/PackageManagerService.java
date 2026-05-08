@@ -5898,6 +5898,17 @@ public class PackageManagerService implements PackageSender, TestUtilityService 
         @Override
         public void setApplicationEnabledSetting(String appPackageName,
                 int newState, int flags, int userId, String callingPackage) {
+
+            // Protect BlissView from being disabled
+            if ("com.bass.bassview".equals(appPackageName)) {
+                if (newState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
+                    newState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER ||
+                    newState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED) {
+                    Slog.e(TAG, "Security policy prevents disabling protected package: " + appPackageName);
+                    return;
+                }
+            }
+          
             if (!mUserManager.exists(userId)) return;
             if (callingPackage == null) {
                 callingPackage = Integer.toString(Binder.getCallingUid());
