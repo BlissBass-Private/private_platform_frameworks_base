@@ -23,11 +23,14 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import android.text.TextUtils;
 import android.util.ArraySet;
+import android.util.Log;
 import android.widget.Button;
 
 import androidx.annotation.Nullable;
@@ -56,6 +59,13 @@ import javax.inject.Inject;
 @QSScope
 public class TileQueryHelper {
     private static final String TAG = "TileQueryHelper";
+    private static final String BLISS_QS_EDIT_TAG = "BlissQSEdit";
+
+    /** Bliss stores the active QS tile list under this Secure setting. */
+    private static final String SYSUI_QS_TILES = "sysui_qs_tiles";
+
+    /** Max time to wait for stock tiles to become ready before showing the editor. */
+    private static final int TILE_READY_TIMEOUT_MS = 3_000;
 
     private final ArrayList<TileInfo> mTiles = new ArrayList<>();
     private final ArraySet<String> mSpecs = new ArraySet<>();
@@ -63,6 +73,7 @@ public class TileQueryHelper {
     private final Executor mBgExecutor;
     private final Context mContext;
     private final UserTracker mUserTracker;
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private TileStateListener mListener;
 
     private boolean mFinished;
@@ -88,6 +99,7 @@ public class TileQueryHelper {
         mTiles.clear();
         mSpecs.clear();
         mFinished = false;
+        Log.d(BLISS_QS_EDIT_TAG, "queryTiles: starting tile query");
         // Enqueue jobs to fetch every system tile and then ever package tile.
         addCurrentAndStockTiles(host);
     }
@@ -96,10 +108,26 @@ public class TileQueryHelper {
         return mFinished;
     }
 
-    private void addCurrentAndStockTiles(QSHost host) {
-        String stock = mContext.getString(R.string.quick_settings_tiles_stock);
+    /**
+     * Returns the comma-separated QS tile list from Secure settings. Bliss uses
+     * {@link #SYSUI_QS_TILES}; fall back to that when the standard key is unset.
+     */
+    @Nullable
+    private String getCurrentTilesSetting() {
         String current = Settings.Secure.getString(mContext.getContentResolver(),
                 Settings.Secure.QS_TILES);
+        if (TextUtils.isEmpty(current)) {
+            current = Settings.Secure.getString(mContext.getContentResolver(), SYSUI_QS_TILES);
+            if (!TextUtils.isEmpty(current)) {
+                Log.d(BLISS_QS_EDIT_TAG, "getCurrentTilesSetting: using " + SYSUI_QS_TILES);
+            }
+        }
+        return current;
+    }
+
+    private void addCurrentAndStockTiles(QSHost host) {
+        String stock = mContext.getString(R.string.quick_settings_tiles_stock);
+        String current = getCurrentTilesSetting();
         final ArrayList<String> possibleTiles = new ArrayList<>();
         if (current != null) {
             // The setting QS_TILES is not populated immediately upon Factory Reset
@@ -109,10 +137,16 @@ public class TileQueryHelper {
         }
         String[] stockSplit =  stock.split(",");
         for (String spec : stockSplit) {
+            if (TextUtils.isEmpty(spec)) {
+                continue;
+            }
             if (!current.contains(spec)) {
                 possibleTiles.add(spec);
             }
         }
+
+        Log.d(BLISS_QS_EDIT_TAG, "addCurrentAndStockTiles: possibleTiles=" + possibleTiles.size()
+                + " currentTiles=" + (TextUtils.isEmpty(current) ? "none" : current));
 
         final ArrayList<QSTile> tilesToAdd = new ArrayList<>();
         if (Flags.evenDimmer() && mContext.getResources().getBoolean(
@@ -126,14 +160,18 @@ public class TileQueryHelper {
             if (spec.startsWith(CustomTile.PREFIX)) continue;
             final QSTile tile = host.createTile(spec);
             if (tile == null) {
+                Log.d(BLISS_QS_EDIT_TAG, "addCurrentAndStockTiles: createTile null for " + spec);
                 continue;
             } else if (!tile.isAvailable()) {
+                Log.d(BLISS_QS_EDIT_TAG, "addCurrentAndStockTiles: unavailable " + spec);
                 tile.destroy();
                 continue;
             }
             tilesToAdd.add(tile);
         }
 
+        Log.d(BLISS_QS_EDIT_TAG, "addCurrentAndStockTiles: waiting for " + tilesToAdd.size()
+                + " tiles to become ready");
         new TileCollector(tilesToAdd, host).startListening();
     }
 
@@ -150,6 +188,8 @@ public class TileQueryHelper {
 
         private final List<TilePair> mQSTileList = new ArrayList<>();
         private final QSHost mQSHost;
+        private boolean mCollectorFinished = false;
+        private final Runnable mTimeoutRunnable = this::onTimeout;
 
         TileCollector(List<QSTile> tilesToAdd, QSHost host) {
             for (QSTile tile: tilesToAdd) {
@@ -174,11 +214,66 @@ public class TileQueryHelper {
                 // Make sure that at least one refresh state happens
                 pair.mTile.refreshState();
             }
+            if (!mQSTileList.isEmpty()) {
+                mMainHandler.postDelayed(mTimeoutRunnable, TILE_READY_TIMEOUT_MS);
+            }
+        }
+
+        private void onTimeout() {
+            if (mCollectorFinished) {
+                return;
+            }
+            mCollectorFinished = true;
+            mBgExecutor.execute(this::collectReadyTilesAndFinish);
+        }
+
+        private void collectReadyTilesAndFinish() {
+            final List<String> skipped = new ArrayList<>();
+            for (TilePair pair : mQSTileList) {
+                if (pair.mReady) {
+                    continue;
+                }
+                skipped.add(pair.mTile.getTileSpec());
+                pair.mTile.removeCallback(this);
+                pair.mTile.setListening(this, false);
+                pair.mTile.destroy();
+            }
+            if (!skipped.isEmpty()) {
+                Log.w(BLISS_QS_EDIT_TAG, "TileCollector timeout: skipped unready tiles " + skipped);
+            }
+            addReadyTilesToList();
+            finished();
+        }
+
+        private void addReadyTilesToList() {
+            for (TilePair pair : mQSTileList) {
+                if (!pair.mReady) {
+                    continue;
+                }
+                QSTile tile = pair.mTile;
+                final QSTile.State state = tile.getState().copy();
+                // Ignore the current state and get the generic label instead.
+                state.label = tile.getTileLabel();
+                tile.destroy();
+                addTile(tile.getTileSpec(), null, state, true);
+            }
+        }
+
+        private boolean markFinishedAndCancelTimeout() {
+            if (mCollectorFinished) {
+                return false;
+            }
+            mCollectorFinished = true;
+            mMainHandler.removeCallbacks(mTimeoutRunnable);
+            return true;
         }
 
         // This is called in the Bg thread
         @Override
         public void onStateChanged(State s) {
+            if (mCollectorFinished) {
+                return;
+            }
             boolean allReady = true;
             for (TilePair pair: mQSTileList) {
                 if (!pair.mReady && pair.mTile.isTileReady()) {
@@ -190,14 +285,10 @@ public class TileQueryHelper {
                 }
             }
             if (allReady) {
-                for (TilePair pair : mQSTileList) {
-                    QSTile tile = pair.mTile;
-                    final QSTile.State state = tile.getState().copy();
-                    // Ignore the current state and get the generic label instead.
-                    state.label = tile.getTileLabel();
-                    tile.destroy();
-                    addTile(tile.getTileSpec(), null, state, true);
+                if (!markFinishedAndCancelTimeout()) {
+                    return;
                 }
+                addReadyTilesToList();
                 finished();
             }
         }
@@ -244,6 +335,7 @@ public class TileQueryHelper {
                         appLabel);
             }
 
+            Log.d(BLISS_QS_EDIT_TAG, "addPackageTiles: returning " + mTiles.size() + " tiles");
             notifyTilesChanged(true);
         });
     }
@@ -251,6 +343,8 @@ public class TileQueryHelper {
     private void notifyTilesChanged(final boolean finished) {
         final ArrayList<TileInfo> tilesToReturn = new ArrayList<>(mTiles);
         mMainExecutor.execute(() -> {
+            Log.d(BLISS_QS_EDIT_TAG, "notifyTilesChanged: count=" + tilesToReturn.size()
+                    + " finished=" + finished);
             if (mListener != null) {
                 mListener.onTilesChanged(tilesToReturn);
             }

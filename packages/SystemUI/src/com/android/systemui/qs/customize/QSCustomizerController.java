@@ -23,6 +23,7 @@ import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.TextView;
@@ -60,6 +61,8 @@ import javax.inject.Inject;
 @QSScope
 public class QSCustomizerController extends ViewController<QSCustomizer>
         implements TunerService.Tunable {
+
+    private static final String BLISS_QS_EDIT_TAG = "BlissQSEdit";
 
     private static final String QS_LAYOUT_COLUMNS =
             "system:" + Settings.System.QS_LAYOUT_COLUMNS;
@@ -221,6 +224,7 @@ public class QSCustomizerController extends ViewController<QSCustomizer>
     /** */
     public void show(int x, int y, boolean immediate) {
         if (!mView.isShown()) {
+            Log.d(BLISS_QS_EDIT_TAG, "show: x=" + x + " y=" + y + " immediate=" + immediate);
             setTileSpecs();
             if (immediate) {
                 mView.showImmediately();
@@ -231,6 +235,8 @@ public class QSCustomizerController extends ViewController<QSCustomizer>
             mTileQueryHelper.queryTiles(mQsHost);
             mKeyguardStateController.addCallback(mKeyguardCallback);
             mView.updateNavColors(mLightBarController);
+        } else {
+            Log.d(BLISS_QS_EDIT_TAG, "show: customizer already visible");
         }
     }
 

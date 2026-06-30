@@ -22,6 +22,7 @@ import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -70,6 +71,7 @@ import javax.inject.Inject;
 /** */
 @QSScope
 public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileStateListener {
+    private static final String BLISS_QS_EDIT_TAG = "BlissQSEdit";
     private static final long DRAG_LENGTH = 100;
     private static final float DRAG_SCALE = 1.2f;
     public static final long MOVE_DURATION = 150;
@@ -224,12 +226,15 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
 
     @Override
     public void onTilesChanged(List<TileInfo> tiles) {
+        Log.d(BLISS_QS_EDIT_TAG, "onTilesChanged: allTiles=" + tiles.size());
         mAllTiles = tiles;
         recalcSpecs();
     }
 
     private void recalcSpecs() {
         if (mCurrentSpecs == null || mAllTiles == null) {
+            Log.d(BLISS_QS_EDIT_TAG, "recalcSpecs: skipped currentSpecs="
+                    + (mCurrentSpecs != null) + " allTiles=" + (mAllTiles != null));
             return;
         }
         mOtherTiles = new ArrayList<TileInfo>(mAllTiles);
@@ -253,6 +258,8 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
         mTiles.add(null);
         mTiles.addAll(mOtherTiles);
         updateDividerLocations();
+        Log.d(BLISS_QS_EDIT_TAG, "recalcSpecs: itemCount=" + mTiles.size() + " columns="
+                + mNumColumns + " currentSpecs=" + mCurrentSpecs.size());
         notifyDataSetChanged();
     }
 

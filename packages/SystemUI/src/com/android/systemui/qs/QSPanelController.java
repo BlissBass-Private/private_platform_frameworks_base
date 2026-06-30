@@ -23,6 +23,7 @@ import static com.android.systemui.qs.QSPanel.QS_SHOW_BRIGHTNESS_SLIDER;
 import static com.android.systemui.qs.dagger.QSScopeModule.QS_USING_MEDIA_PLAYER;
 
 import android.view.MotionEvent;
+import android.util.Log;
 import android.view.View;
 
 import androidx.annotation.Nullable;
@@ -61,6 +62,8 @@ import javax.inject.Provider;
 @QSScope
 public class QSPanelController extends QSPanelControllerBase<QSPanel>
         implements TunerService.Tunable {
+
+    private static final String BLISS_QS_EDIT_TAG = "BlissQSEdit";
 
     private final TunerService mTunerService;
     private final QSCustomizerController mQsCustomizerController;
@@ -270,10 +273,13 @@ public class QSPanelController extends QSPanelControllerBase<QSPanel>
     /** Start customizing the Quick Settings. */
     public void showEdit(View view) {
         view.post(() -> {
-            if (!mQsCustomizerController.isCustomizing()) {
+            boolean customizing = mQsCustomizerController.isCustomizing();
+            Log.d(BLISS_QS_EDIT_TAG, "showEdit: alreadyCustomizing=" + customizing);
+            if (!customizing) {
                 int[] loc = view.getLocationOnScreen();
                 int x = loc[0] + view.getWidth() / 2;
                 int y = loc[1] + view.getHeight() / 2;
+                Log.d(BLISS_QS_EDIT_TAG, "showEdit: opening customizer at " + x + "," + y);
                 mQsCustomizerController.show(x, y, false);
             }
         });

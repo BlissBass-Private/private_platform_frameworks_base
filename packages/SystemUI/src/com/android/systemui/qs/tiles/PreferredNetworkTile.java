@@ -26,6 +26,7 @@ import static com.android.systemui.qs.tiles.PreferredNetworkTile.RadioConstants.
 import static com.android.systemui.qs.tiles.PreferredNetworkTile.RadioConstants.WCDMA;
 
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -80,7 +81,7 @@ public class PreferredNetworkTile extends QSTileImpl<State> {
 
     @Override
     public boolean isAvailable() {
-        return true;
+        return mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY);
     }
 
     @Override
