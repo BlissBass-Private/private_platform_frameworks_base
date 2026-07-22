@@ -557,6 +557,21 @@ public class PackageInstallerActivity extends Activity {
      * Check if it is allowed to install the package and initiate install if allowed.
      */
     private void checkIfAllowedAndInitiateInstall() {
+        // Bass --ldinstall: block PackageInstaller UI while booted in lockdown.
+        if (PackageUtil.isLockdownInstallBlocked()) {
+            Log.i(TAG, "Install blocked: lockdown mode with ro.bass.lockdown_block_install=1");
+            DialogFragment currentDialog =
+                    (DialogFragment) getFragmentManager().findFragmentByTag("dialog");
+            if (currentDialog != null) {
+                currentDialog.dismissAllowingStateLoss();
+            }
+            getFragmentManager().beginTransaction()
+                    .add(PackageUtil.SimpleErrorDialog.newInstance(
+                                    R.string.install_apps_user_restriction_dlg_text),
+                            "dialog")
+                    .commitAllowingStateLoss();
+            return;
+        }
         if (mAllowUnknownSources || !isInstallRequestFromUnknownSource(getIntent())) {
             if (mLocalLOGV) Log.i(TAG, "install allowed");
             initiateInstall();

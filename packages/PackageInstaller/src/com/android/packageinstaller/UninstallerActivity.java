@@ -89,6 +89,13 @@ public class UninstallerActivity extends Activity {
         // be stale, if e.g. the app was uninstalled while the activity was destroyed.
         super.onCreate(null);
 
+        // Bass --ldinstall: block uninstall UI while booted in lockdown (before PIA v2 redirect).
+        if (PackageUtil.isLockdownInstallBlocked()) {
+            Log.e(TAG, "Uninstall blocked: lockdown mode with ro.bass.lockdown_block_install=1");
+            showUserIsNotAllowed();
+            return;
+        }
+
         // TODO(b/318521110) Enable PIA v2 for archive dialog.
         if (usePiaV2() && !isTv() && !isArchiveDialog(getIntent())) {
             Log.i(TAG, "Using Pia V2");

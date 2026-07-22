@@ -36,6 +36,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.util.Log;
 import android.view.View;
@@ -67,6 +68,16 @@ public class PackageUtil {
     public static final String INTENT_ATTR_PACKAGE_NAME=PREFIX+"PackageName";
     private static final String DOWNLOADS_AUTHORITY = "downloads";
     private static final String SPLIT_BASE_APK_END_WITH = "base.apk";
+
+    /**
+     * True when Bass lockdown install/uninstall blocking is enabled for this image
+     * ({@code ro.bass.lockdown_block_install=1} via {@code --ldinstall}) and the device
+     * booted into lockdown mode ({@code ro.boot.bliss.bootmode=lockdown}).
+     */
+    public static boolean isLockdownInstallBlocked() {
+        return "1".equals(SystemProperties.get("ro.bass.lockdown_block_install", "0"))
+                && "lockdown".equals(SystemProperties.get("ro.boot.bliss.bootmode", ""));
+    }
 
     /**
      * Utility method to get package information for a given {@link File}

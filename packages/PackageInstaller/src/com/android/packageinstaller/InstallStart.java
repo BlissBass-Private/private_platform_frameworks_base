@@ -305,6 +305,15 @@ public class InstallStart extends Activity {
     }
 
     private void checkDevicePolicyRestrictions() {
+        // Bass --ldinstall: block PackageInstaller UI while booted in lockdown.
+        if (PackageUtil.isLockdownInstallBlocked()) {
+            Log.i(TAG, "Install blocked: lockdown mode with ro.bass.lockdown_block_install=1");
+            mAbortInstall = true;
+            mShouldFinish = false;
+            showDialogInner(UserManager.DISALLOW_INSTALL_APPS);
+            return;
+        }
+
         final String[] restrictions = new String[] {
             UserManager.DISALLOW_INSTALL_APPS,
             UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES,

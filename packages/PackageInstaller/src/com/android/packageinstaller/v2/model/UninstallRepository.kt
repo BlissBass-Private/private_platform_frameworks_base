@@ -75,6 +75,12 @@ class UninstallRepository(private val context: Context) {
     fun performPreUninstallChecks(intent: Intent, callerInfo: CallerInfo): UninstallStage {
         this.intent = intent
 
+        // Bass --ldinstall: block uninstall UI while booted in lockdown.
+        if (com.android.packageinstaller.PackageUtil.isLockdownInstallBlocked()) {
+            Log.e(LOG_TAG, "Uninstall blocked: lockdown mode with ro.bass.lockdown_block_install=1")
+            return UninstallAborted(UninstallAborted.ABORT_REASON_USER_NOT_ALLOWED)
+        }
+
         val callingUid = callerInfo.uid
         callingActivity = callerInfo.activityName
 

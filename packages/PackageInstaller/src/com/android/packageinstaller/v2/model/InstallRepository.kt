@@ -211,6 +211,10 @@ class InstallRepository(private val context: Context) {
     }
 
     private fun getDevicePolicyRestrictions(): String? {
+        // Bass --ldinstall: treat lockdown as DISALLOW_INSTALL_APPS for PIA v2 UI.
+        if (com.android.packageinstaller.PackageUtil.isLockdownInstallBlocked()) {
+            return UserManager.DISALLOW_INSTALL_APPS
+        }
         val restrictions = arrayOf(
             UserManager.DISALLOW_INSTALL_APPS,
             UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES,
