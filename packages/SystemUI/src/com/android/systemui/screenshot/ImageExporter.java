@@ -68,8 +68,11 @@ public class ImageExporter {
     // ex: 'Screenshot_20201215-090626_Settings.png'
     private static final String FILENAME_WITH_APP_NAME_PATTERN =
             "Screenshot_%1$tY%<tm%<td-%<tH%<tM%<tS_%2$s.%3$s";
-    // ex: 'Screenshot_20201215-090626-display-1_Settings.png'
+    // ex: 'Screenshot_20201215-090626-display-1.png'
     private static final String CONNECTED_DISPLAY_FILENAME_PATTERN =
+            "Screenshot_%1$tY%<tm%<td-%<tH%<tM%<tS-display-%2$d.%3$s";
+    // ex: 'Screenshot_20201215-090626-display-1_Settings.png'
+    private static final String CONNECTED_DISPLAY_FILENAME_WITH_APP_NAME_PATTERN =
             "Screenshot_%1$tY%<tm%<td-%<tH%<tM%<tS-display-%2$d_%3$s.%4$s";
     private static final String SCREENSHOTS_PATH = Environment.DIRECTORY_PICTURES
             + File.separator + Environment.DIRECTORY_SCREENSHOTS;
@@ -391,8 +394,12 @@ public class ImageExporter {
             }
             return String.format(FILENAME_PATTERN, time, fileExtension(format));
         }
+        if (foregroundAppName != null) {
+            return String.format(CONNECTED_DISPLAY_FILENAME_WITH_APP_NAME_PATTERN, time, displayId,
+                    foregroundAppName, fileExtension(format));
+        }
         return String.format(CONNECTED_DISPLAY_FILENAME_PATTERN, time, displayId,
-            fileExtension(format));
+                fileExtension(format));
     }
 
     static ContentValues createMetadata(ZonedDateTime captureTime, CompressFormat format,
